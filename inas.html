@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="pink">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ruang Kenangan • Bidang Jaringan</title>
+
+  <!-- Google Fonts: Playfair Display, Plus Jakarta Sans, Caveat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS (CDN) untuk Slide 6 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            hand: ['"Caveat"', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       DUAL PASTEL THEME SYSTEM (PINK UNTUK AKHWAT & BLUE UNTUK IKHWAN)
+       ===================================================================== */
+    :root,
+    [data-theme="pink"] {
+      --bg-canvas: #FFF7FA;
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-soft: #FCE7F3;
+      --bg-softer: #FDF2F8;
+      --accent: #EC4899;
+      --accent-dark: #BE185D;
+      --accent-light: #F9A8D4;
+      --accent-glow: rgba(236, 72, 153, 0.22);
+      --gold: #D97706;
+      --gold-soft: #FEF3C7;
+      --ink: #4A1D34;
+      --ink-muted: #834766;
+      --border-soft: rgba(244, 114, 182, 0.32);
+      --dot-color: rgba(236, 72, 153, 0.16);
+      --tape: rgba(249, 168, 212, 0.62);
+    }
+
+    [data-theme="blue"] {
+      --bg-canvas: #F4F9FF;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-soft: #DBEAFE;
+      --bg-softer: #EFF6FF;
+      --accent: #3B82F6;
+      --accent-dark: #1D4ED8;
+      --accent-light: #93C5FD;
+      --accent-glow: rgba(59, 130, 246, 0.22);
+      --gold: #D97706;
+      --gold-soft: #FEF3C7;
+      --ink: #172B4D;
+      --ink-muted: #4A648C;
+      --border-soft: rgba(96, 165, 250, 0.34);
+      --dot-color: rgba(59, 130, 246, 0.16);
+      --tape: rgba(147, 197, 253, 0.65);
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--ink);
+      background-image: radial-gradient(var(--dot-color) 1.3px, transparent 1.3px);
+      background-size: 22px 22px;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Full-Viewport Slide Deck Stage */
+    .deck-shell {
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slides-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(36px) scale(0.985);
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      z-index: 5;
+    }
+
+    .slide.exit-left {
+      opacity: 0;
+      transform: translateX(-36px) scale(0.985);
+    }
+
+    /* Theme Utility Classes */
+    .theme-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border-soft);
+      box-shadow: 0 14px 35px -12px var(--accent-glow), 0 4px 14px rgba(0, 0, 0, 0.03);
+    }
+    .theme-soft { background-color: var(--bg-soft); }
+    .theme-softer { background-color: var(--bg-softer); }
+    .theme-accent { color: var(--accent-dark); }
+    .theme-muted { color: var(--ink-muted); }
+
+    .theme-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #ffffff;
+      box-shadow: 0 8px 20px -5px var(--accent-glow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .theme-btn:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 12px 24px -5px var(--accent-glow);
+    }
+    .theme-btn:active { transform: translateY(0); }
+
+    .theme-btn-outline {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      color: var(--accent-dark);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .theme-btn-outline:hover {
+      background: var(--bg-softer);
+    }
+
+    /* Washi Tape */
+    .washi-tape {
+      position: absolute;
+      width: 74px;
+      height: 20px;
+      background: var(--tape);
+      border-left: 2px dashed rgba(255, 255, 255, 0.75);
+      border-right: 2px dashed rgba(255, 255, 255, 0.75);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      pointer-events: none;
+    }
+
+    /* Stationery Paper */
+    .stationery-paper {
+      background-color: #FFFDFB;
+      background-image: linear-gradient(transparent 29px, var(--border-soft) 30px);
+      background-size: 100% 30px;
+      border: 1.5px solid var(--border-soft);
+    }
+
+    /* 3D Flip Polaroids */
+    .polaroid-card {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .polaroid-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .polaroid-card.flipped .polaroid-inner {
+      transform: rotateY(180deg);
+    }
+    .polaroid-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+    }
+    .polaroid-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Night Flower Garden Frame */
+    .garden-stage {
+      background: radial-gradient(ellipse at 50% 95%, #0c1d36 0%, #060b19 52%, #02040b 100%);
+      box-shadow: 0 20px 45px -16px rgba(2, 6, 23, 0.65), inset 0 0 40px rgba(56, 189, 248, 0.08);
+    }
+
+    /* Reminder Card Interactive Aesthetic (Slide 6) */
+    .reminder-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid var(--border-soft);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .reminder-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -10px var(--accent-glow);
+    }
+    .reminder-card.committed {
+      background: var(--bg-softer);
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px -10px var(--accent-glow);
+    }
+
+    /* KaTeX Styling (Slide 6) */
+    .katex { color: var(--ink); font-size: 1.02em; }
+    .katex-display { margin: 0.15rem 0 !important; overflow-x: auto; overflow-y: hidden; }
+    @media (max-width: 640px) {
+      .katex { font-size: 0.86em; }
+    }
+
+    /* Jar Shake & Sparkle Float */
+    @keyframes jarShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+      75% { transform: rotate(-3deg); }
+    }
+    .jar-shake { animation: jarShake 0.42s ease-in-out; }
+
+    @keyframes floatBurst {
+      0% { opacity: 1; transform: translateY(0) scale(0.85); }
+      100% { opacity: 0; transform: translateY(-65px) scale(1.3); }
+    }
+    .floating-sparkle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 70;
+      animation: floatBurst 1.05s ease-out forwards;
+    }
+
+    /* Subtle scrollbar inside slides if screen is short */
+    .slide::-webkit-scrollbar { width: 4px; }
+    .slide::-webkit-scrollbar-thumb { background: var(--border-soft); border-radius: 999px; }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+  <!-- Hidden File Input for Live Photo Preview Upload -->
+  <input id="photoUploadInput" type="file" accept="image/*" class="hidden" />
+
+  <div class="deck-shell">
+    <!-- ==================== PERSISTENT TOP HEADER ==================== -->
+    <header class="shrink-0 z-30 px-2.5 sm:px-5 h-14 flex items-center justify-between gap-2 border-b border-[var(--border-soft)] backdrop-blur-md" style="background: rgba(255,255,255,0.78);">
+      <!-- Brand Badge -->
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="headerBadgeIcon" class="w-7 h-7 rounded-full theme-soft flex items-center justify-center text-xs shrink-0">🎀</span>
+        <div class="leading-tight truncate hidden md:block">
+          <p class="text-xs sm:text-sm font-bold truncate">Bidang Jaringan Josjiss</p>
+          <p class="text-[10px] theme-muted">Desember 2026</p>
+        </div>
+      </div>
+
+      <!-- Clickable Slide Progress Dots (1–8) -->
+      <div id="progressDots" class="flex items-center gap-1 sm:gap-1.5" aria-label="Navigasi Slide"></div>
+
+      <!-- Right Controls: Preview Tools -->
+      <div class="flex items-center gap-1.5 shrink-0 min-w-[28px] justify-end">
+        <button id="previewToolsBtn" type="button" class="hidden theme-btn-outline px-2.5 py-1.5 rounded-full text-xs font-semibold items-center gap-1" title="Preview & Foto">
+          <span>🎨</span>
+          <span class="hidden sm:inline">Preview</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Optional Preview Tools Popover (Only if CONFIG.previewTools === true) -->
+    <div id="previewDrawer" class="hidden fixed top-16 right-3 sm:right-6 z-40 w-72 max-h-[82dvh] overflow-y-auto theme-card rounded-2xl p-4 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold theme-accent">Preview &amp; Uji Foto</span>
+        <button id="closePreviewDrawer" type="button" class="text-xs theme-muted hover:opacity-70">✕</button>
+      </div>
+
+      <!-- Theme Switch -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="switchPinkBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-pink-100 text-pink-800 text-xs font-semibold hover:bg-pink-200 transition">🎀 Pink</button>
+        <button id="switchBlueBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-blue-100 text-blue-800 text-xs font-semibold hover:bg-blue-200 transition">☁️ Biru</button>
+      </div>
+
+      <!-- Photo Upload Test -->
+      <button id="uploadProfilePhotoBtn" type="button" class="w-full theme-btn-outline py-1.5 rounded-xl text-xs font-semibold">
+        📷 Uji Upload Foto Profil
+      </button>
+
+      <p class="text-[10px] theme-muted leading-snug">
+        Tip: Klik ikon 📷 di Polaroid (Slide 3) untuk uji foto momen. Ubah <code class="font-mono">previewTools: false</code> sebelum di-share!
+      </p>
+    </div>
+
+    <!-- ==================== SLIDES STAGE (8 SLIDES) ==================== -->
+    <main id="slidesStage" class="slides-stage">
+
+      <!-- ==================== SLIDE 1: SAMPUL & AMPLOP PEMBUKA ==================== -->
+      <section class="slide active" data-slide="0">
+        <div class="w-full max-w-lg mx-auto theme-card rounded-3xl p-6 sm:p-8 text-center relative">
+          <div class="washi-tape -top-2.5 left-1/2 -translate-x-1/2 -rotate-2"></div>
+
+          <!-- Sticker Badges -->
+          <div class="flex items-center justify-center gap-2 mb-4 flex-wrap">
+            <span class="px-3 py-1 rounded-full theme-soft text-[11px] font-semibold theme-accent">✨ Desember 2026</span>
+            <span class="px-3 py-1 rounded-full theme-softer border border-[var(--border-soft)] text-[11px] font-semibold theme-muted">Bidang Jaringan HASKA</span>
+          </div>
+
+          <!-- Recipient Portrait Frame -->
+          <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto mb-4">
+            <div id="coverPhotoFrame" class="w-full h-full rounded-full p-1.5 bg-white shadow-lg border-2 border-[var(--accent-light)] overflow-hidden flex items-center justify-center">
+              <!-- Photo or Aesthetic Initials Injected by JS -->
+            </div>
+            <span id="coverSticker" class="absolute -bottom-1 -right-1 w-9 h-9 rounded-full theme-btn flex items-center justify-center text-sm border-2 border-white shadow">🎀</span>
+          </div>
+
+          <p id="coverGreetingLabel" class="font-hand text-2xl theme-accent">for:,</p>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold mt-0.5 mb-2 js-recipient-fullname">Inas Kamila Mujahidah</h1>
+          <p class="text-xs sm:text-sm theme-muted leading-relaxed max-w-sm mx-auto mb-5">
+            Sebuah ruang kenangan kecil dari <strong class="text-[var(--ink)] js-sender-name">mba Salma</strong> 
+          </p>
+
+          <!-- Optional PIN Lock -->
+          <div id="pinGateBox" class="hidden max-w-[230px] mx-auto mb-4">
+            <input id="pinGateInput" type="password" placeholder="Masukkan PIN rahasia..." class="w-full text-center px-4 py-2 rounded-full bg-white border border-[var(--border-soft)] text-xs focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+            <p id="pinGateError" class="hidden text-[11px] text-rose-500 mt-1">PIN belum tepat, coba lagi ya!</p>
+          </div>
+
+          <button id="openDeckBtn" type="button" class="theme-btn px-7 py-3 rounded-full text-sm font-semibold inline-flex items-center gap-2">
+            <span>Buka Amplop</span>
+            <span>💌</span>
+          </button>
+          <p class="text-[11px] theme-muted mt-3">Geser layar atau tekan panah untuk berpindah slide</p>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 2: SURAT PRIBADI (3 TAB) ==================== -->
+      <section class="slide" data-slide="1">
+        <div class="w-full max-w-2xl mx-auto">
+          <div class="text-center mb-3">
+            <span class="font-hand text-xl theme-accent">Surat Pribadi</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold">Sedikit Kata dari Hati</h2>
+          </div>
+
+          <div class="relative stationery-paper rounded-3xl p-5 sm:p-7 shadow-md">
+            <div class="washi-tape -top-2.5 left-6 -rotate-6"></div>
+            <div class="washi-tape -top-2.5 right-6 rotate-6"></div>
+
+            <!-- 3 Compact Tabs -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-4">
+              <button data-ltab="0" type="button" class="ltab-btn theme-btn px-3.5 py-1.5 rounded-full text-xs font-semibold">1. Terima Kasih</button>
+              <button data-ltab="1" type="button" class="ltab-btn theme-btn-outline px-3.5 py-1.5 rounded-full text-xs font-semibold">2. Ruang Maaf</button>
+              <button data-ltab="2" type="button" class="ltab-btn theme-btn-outline px-3.5 py-1.5 rounded-full text-xs font-semibold">3. Lembaran Baru</button>
+            </div>
+
+            <!-- Letter Paragraphs -->
+            <div id="letterBody" class="space-y-3 text-xs sm:text-sm leading-[28px] sm:leading-[30px] min-h-[165px] max-h-[38dvh] overflow-y-auto pr-1"></div>
+
+            <!-- Signature & Reaction Stamp -->
+            <div class="mt-4 pt-3 border-t border-dashed border-[var(--border-soft)] flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="text-center sm:text-left">
+                <p class="font-hand text-xl font-bold theme-accent">— <span class="js-sender-name">mba Salma</span></p>
+              </div>
+              <button id="heartStampBtn" type="button" class="theme-btn-outline px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
+                <span id="heartStampText">Simpan di Hati 🤍</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 3: GALERI POLAROID (REAL PHOTO + 3D FLIP) ==================== -->
+      <section class="slide" data-slide="2">
+        <div class="w-full max-w-3xl mx-auto">
+          <div class="text-center mb-3 sm:mb-4">
+            <span class="font-hand text-xl theme-accent">Ketuk polaroid untuk melihat sesuatu di baliknya ↻</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold">Galeri Polaroid Kenangan</h2>
+          </div>
+
+          <div id="polaroidsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- 4 Polaroid Cards Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 4: TAMAN BUNGA BERCAHAYA (INTERAKTIF) ==================== -->
+      <section class="slide" data-slide="3">
+        <div class="w-full max-w-2xl mx-auto flex flex-col items-center">
+          <div class="text-center mb-2.5 sm:mb-3">
+            <span id="gardenSubtitle" class="font-hand text-xl theme-accent">Sebuket bunga virtual khusus untukmu</span>
+            <h2 id="gardenTitle" class="font-serif text-2xl sm:text-3xl font-bold">Bunga Kenangan yang Terus Mekar</h2>
+          </div>
+
+          <!-- Night Blooming Flower Canvas Card -->
+          <div class="relative w-full h-[310px] sm:h-[360px] rounded-3xl overflow-hidden garden-stage border border-white/15">
+            <canvas id="flowerCanvas" class="w-full h-full block cursor-pointer" title="Ketuk area taman untuk menumbuhkan bunga baru"></canvas>
+
+            <!-- Top Overlay Pill -->
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+              <span class="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[10px] sm:text-[11px] text-sky-100/90 font-medium">
+                ✨ Ketuk taman untuk menumbuhkan bunga
+              </span>
+              <button id="flowerPaletteBtn" type="button" class="pointer-events-auto px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-[10px] sm:text-[11px] text-white font-semibold transition">
+                🩵 Cyan
+              </button>
+            </div>
+
+            <!-- Subtle Bottom Caption Overlay -->
+            <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 pointer-events-none">
+              <p id="gardenQuote" class="text-[11px] sm:text-xs text-slate-200/90 max-w-md leading-snug bg-slate-950/45 backdrop-blur-sm px-3 py-1.5 rounded-2xl border border-white/10">
+                Semoga setiap kebaikanmu terus tumbuh, mekar, dan membawa cahaya di mana pun kamu berada. Terus bermekaran di pot manapun itu yaaa-!
+              </p>
+              <button id="replayFlowersBtn" type="button" class="pointer-events-auto shrink-0 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-[11px] text-white font-semibold transition">
+                ↺ Mekarkan Ulang
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 5: TOPLES DOA & HARAPAN ==================== -->
+      <section class="slide" data-slide="4">
+        <div class="w-full max-w-xl mx-auto theme-card rounded-3xl p-5 sm:p-7 text-center">
+          <span class="font-hand text-xl theme-accent">Ketuk toplesnya buat ambil 1 doa ya!</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold mb-3">Toples Doa &amp; Harapan</h2>
+
+          <!-- Pastel SVG Glass Jar -->
+          <div class="flex justify-center mb-3">
+            <button id="jarTriggerBtn" type="button" class="focus:outline-none group" aria-label="Ambil 1 doa dari toples">
+              <svg id="prayerJarSvg" class="w-28 h-32 sm:w-32 sm:h-36 drop-shadow-sm transition-transform group-hover:scale-105" viewBox="0 0 180 200" fill="none">
+                <rect x="48" y="16" width="84" height="18" rx="8" fill="var(--accent)" />
+                <rect x="56" y="34" width="68" height="9" rx="4" fill="var(--accent-dark)" />
+                <rect x="32" y="43" width="116" height="138" rx="32" fill="var(--bg-softer)" stroke="var(--accent)" stroke-width="3.5" />
+                <path d="M48 64 V152" stroke="white" stroke-width="5" stroke-linecap="round" opacity="0.75" />
+                <!-- Glowing Stars/Capsules -->
+                <circle cx="70" cy="144" r="12" fill="#F9A8D4" />
+                <circle cx="106" cy="148" r="13" fill="#93C5FD" />
+                <circle cx="88" cy="124" r="11" fill="#FDE68A" />
+                <circle cx="116" cy="120" r="10" fill="#C4B5FD" />
+                <circle cx="64" cy="116" r="10" fill="#A7F3D0" />
+                <rect x="58" y="76" width="64" height="26" rx="8" fill="white" opacity="0.92" />
+                <text x="90" y="94" text-anchor="middle" fill="var(--ink)" font-family="Caveat, cursive" font-size="16" font-weight="700">Doa Baik</text>
+              </svg>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-center gap-2 mb-4">
+            <button id="takePrayerBtn" type="button" class="theme-btn px-5 py-2 rounded-full text-xs font-semibold">Ambil 1 Doa ✨</button>
+            <span id="prayerCounter" class="px-3 py-2 rounded-full theme-softer text-xs font-bold theme-accent">0 / 6 Terkumpul</span>
+          </div>
+
+          <!-- Active Prayer Card -->
+          <div id="prayerCardBox" class="rounded-2xl bg-white border-2 border-dashed border-[var(--accent-light)] p-4 min-h-[100px] flex flex-col items-center justify-center">
+            <p id="prayerCardText" class="font-hand text-xl sm:text-2xl leading-snug text-[var(--ink)]">
+              Klik toples di atas untuk membuka gulungan doa pertamamu ✨
+            </p>
+            <button id="aamiinPrayerBtn" type="button" class="hidden mt-3 theme-btn-outline px-4 py-1.5 rounded-full text-xs font-semibold">
+              Aamiin 🤲
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 6: RUMUS KEIMANAN (KaTeX) & PENGINGAT IBADAH ==================== -->
+      <section class="slide" data-slide="5">
+        <div class="w-full max-w-3xl mx-auto space-y-3">
+          <div class="text-center">
+            <span id="imanSubtitle" class="font-hand text-xl theme-accent">Pengingat kecil biar hati tetap hangat &amp; terjaga</span>
+            <h2 id="imanTitle" class="font-serif text-2xl sm:text-3xl font-bold">Rumus Keimanan &amp; Bekal Istiqomah</h2>
+          </div>
+
+          <!-- 2 Aesthetic KaTeX Islamic Formulas -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+            <div class="theme-card rounded-2xl p-3.5 sm:p-4 text-center relative overflow-hidden">
+              <p id="katexImanTitle1" class="text-[10px] uppercase tracking-[0.14em] font-bold theme-accent mb-1.5">
+                Persamaan Sholat &amp; Amal Shalih
+              </p>
+              <div id="katexIman1" class="py-2 px-2 rounded-xl theme-softer border border-[var(--border-soft)] overflow-x-auto"></div>
+              <p id="katexImanDesc1" class="text-[10.5px] theme-muted mt-1.5 leading-snug"></p>
+            </div>
+
+            <div class="theme-card rounded-2xl p-3.5 sm:p-4 text-center relative overflow-hidden">
+              <p id="katexImanTitle2" class="text-[10px] uppercase tracking-[0.14em] font-bold theme-accent mb-1.5">
+                Integral Ketenangan &amp; Istiqomah
+              </p>
+              <div id="katexIman2" class="py-2 px-2 rounded-xl theme-softer border border-[var(--border-soft)] overflow-x-auto"></div>
+              <p id="katexImanDesc2" class="text-[10.5px] theme-muted mt-1.5 leading-snug"></p>
+            </div>
+          </div>
+
+          <!-- Daily Worship & Spirit Reminders Card -->
+          <div class="theme-card rounded-3xl p-4 sm:p-5 relative">
+            <div class="washi-tape -top-2.5 left-1/2 -translate-x-1/2 -rotate-1"></div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+              <p class="text-xs font-bold theme-accent flex items-center gap-1.5">
+                <span>🌿</span>
+                <span>Pengingat Ibadah &amp; Semangat Harian</span>
+              </p>
+              <span class="text-[10px] theme-muted">Ketuk kartu untuk niatkan “InsyaAllah” 🤍</span>
+            </div>
+
+            <!-- 4 Interactive Reminder Cards -->
+            <div id="imanReminderGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+            <!-- Bottom Spirit & Good Intention Note -->
+            <div class="mt-3 pt-2.5 border-t border-dashed border-[var(--border-soft)] flex items-center justify-center text-center">
+              <p id="imanSpiritNote" class="font-hand text-lg sm:text-xl leading-snug theme-accent"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 7: SERTIFIKAT APRESIASI DEMISIONER (DENGAN FOTO) ==================== -->
+      <section class="slide" data-slide="6">
+        <div class="w-full max-w-3xl mx-auto text-center">
+          <div class="mb-2.5">
+            <span class="font-hand text-xl theme-accent">Kenang-kenangan resmi untukmu</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold">Sertifikat Apresiasi Demisioner</h2>
+          </div>
+
+          <!-- Live Aesthetic Certificate Preview -->
+          <div id="certPreviewCard" class="relative rounded-2xl p-4 sm:p-6 shadow-xl mx-auto max-w-2xl text-center border-2 border-[var(--accent)]" style="background: linear-gradient(145deg, #ffffff 0%, var(--bg-softer) 100%);">
+            <!-- Inner Ornamental Border -->
+            <div class="border border-dashed border-[var(--accent-light)] rounded-xl p-4 sm:p-5 relative">
+              <p class="text-[10px] sm:text-[11px] tracking-[0.2em] uppercase font-bold theme-accent" id="certHeaderTitle">
+                SERTIFIKAT APRESIASI &amp; KENANGAN
+              </p>
+              <p class="text-[10px] theme-muted mb-3" id="certHeaderSub">
+                BIDANG JARINGAN HASKA • PERIODE 2026
+              </p>
+
+              <!-- Circular Portrait Photo inside Certificate -->
+              <div class="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-2.5 rounded-full p-1 bg-white border-2 border-amber-400 shadow-md overflow-hidden flex items-center justify-center" id="certPhotoPreview">
+                <!-- Populated by JS -->
+              </div>
+
+              <p class="text-[11px] theme-muted">Diberikan dengan penuh rasa syukur kepada:</p>
+              <h3 class="font-serif text-2xl sm:text-3xl font-bold mt-0.5 js-recipient-fullname">Inas Kamila Mujahidah</h3>
+              <p class="text-xs font-semibold theme-accent mb-2 js-recipient-role">Staf Bidang Jaringan Haska JMF 2026</p>
+
+              <p id="certAwardPhrase" class="text-[11px] sm:text-xs theme-muted max-w-md mx-auto leading-relaxed mb-4"></p>
+
+              <!-- Footer Row: Cert Number, Seal, Signature -->
+              <div class="flex items-end justify-between gap-2 pt-2 border-t border-[var(--border-soft)] text-left">
+                <div>
+                  <p class="text-[9px] uppercase tracking-wider theme-muted">No. Sertifikat</p>
+                  <p id="certNumberText" class="text-[10px] sm:text-[11px] font-semibold">HASKA/JAR/2026/01</p>
+                  <p class="text-[10px] theme-muted">Desember 2026</p>
+                </div>
+
+                <!-- Ornamental Seal -->
+                <div class="w-11 h-11 rounded-full bg-amber-100 border-2 border-amber-400 flex flex-col items-center justify-center text-amber-700 shrink-0 shadow-sm">
+                  <span class="text-xs leading-none">✦</span>
+                  <span class="text-[7px] font-bold tracking-tighter">HASKA</span>
+                </div>
+
+                <div class="text-right">
+                  <p id="certSignatureText" class="font-hand text-lg sm:text-xl font-bold theme-accent leading-none">mba Salma</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3.5 flex items-center justify-center gap-2 flex-wrap">
+            <button id="downloadCertBtn" type="button" class="theme-btn px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+              <span>Unduh Sertifikat (PNG HD)</span>
+              <span>📥</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 8: PENUTUP & SALAM PERPISAHAN ==================== -->
+      <section class="slide" data-slide="7">
+        <div class="w-full max-w-lg mx-auto theme-card rounded-3xl p-6 sm:p-8 text-center relative">
+          <div class="washi-tape -top-2.5 left-1/2 -translate-x-1/2 rotate-1"></div>
+
+          <!-- Circular Portrait Recap -->
+          <div id="closingPhotoFrame" class="w-20 h-20 mx-auto mb-3 rounded-full p-1 bg-white border-2 border-[var(--accent-light)] shadow overflow-hidden flex items-center justify-center"></div>
+
+          <h2 id="closingArabicGreeting" class="font-serif italic text-2xl sm:text-3xl font-bold theme-accent mb-2">
+            Jazakillahu Khairan Katsiran
+          </h2>
+
+          <p class="text-xs sm:text-sm theme-muted leading-relaxed mb-5 max-w-md mx-auto">
+            “Setiap pertemuan memiliki batas waktu dan setiap amanah memiliki garis akhir. Terima kasih telah menjadi bagian dari perjalanan terbaik ini, tempat di mana lelah berubah menjadi lillah. Aamiin.”
+          </p>
+
+          <p class="font-hand text-2xl font-bold theme-accent mb-5">
+            — <span class="js-sender-name">mba Salma</span>
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button id="celebrateBtn" type="button" class="theme-btn px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold">
+              Kirim Aamiin &amp; Doa ✨
+            </button>
+            <button id="restartDeckBtn" type="button" class="theme-btn-outline px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold">
+              ↺ Ulang dari Slide 1
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== PERSISTENT BOTTOM NAVIGATION BAR ==================== -->
+    <footer class="shrink-0 z-30 px-4 sm:px-6 h-14 flex items-center justify-between border-t border-[var(--border-soft)] backdrop-blur-md" style="background: rgba(255,255,255,0.78);">
+      <button id="prevSlideBtn" type="button" class="theme-btn-outline px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold disabled:opacity-40 disabled:pointer-events-none">
+        ← Sebelumnya
+      </button>
+
+      <span id="slideCounterText" class="text-xs font-bold theme-muted">Slide 1 / 8</span>
+
+      <button id="nextSlideBtn" type="button" class="theme-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold disabled:opacity-40 disabled:pointer-events-none">
+        Selanjutnya →
+      </button>
+    </footer>
+  </div>
+
+  <!-- Toast Notification (Pengganti alert) -->
+  <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-5 py-2 rounded-full theme-btn text-xs font-semibold opacity-0 pointer-events-none transition-all duration-300 whitespace-nowrap"></div>
+
+  <!-- KaTeX JS (CDN) untuk Slide 6 -->
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    /* =========================================================================
+       ⭐ PUSAT EDIT CONFIG (UBAH DI SINI DI VS CODE UNTUK SETIAP ORANG) ⭐
+       Cara duplikasi untuk 7 anggota:
+       1. Save As file ini (misal: shoffi.html, hana.html, firdaus.html, luqman.html).
+       2. Ubah theme: 'pink' (untuk Akhwat) atau 'blue' (untuk Ikhwan).
+       3. Isi recipientName, recipientFullName, recipientRole, dan path foto lokal
+          (misal "foto/shoffi.jpg" jika folder fotonya sejajar dengan file HTML).
+       4. Sebelum di-upload jadi link / QR Code, ubah previewTools menjadi false!
+       ========================================================================= */
+    const CONFIG = {
+      // Pilih 'pink' (Akhwat: Shoffi, Hana, Inas, Jilan, Chelsea)
+      // atau 'blue' (Ikhwan: Luqman, Firdaus)
+      theme: 'pink',
+
+      // Tampilkan tombol uji tema & upload foto di pojok kanan atas.
+      // PENTING: Ubah ke false sebelum kamu hosting & buat QR Code-nya ya!
+      previewTools: false,
+
+      // Opsional: isi kode PIN (misal "2026") jika ingin amplop terkunci PIN.
+      // Kosongkan ("") agar langsung bisa dibuka.
+      pinCode: '2026',
+
+      // Data Penerima
+      recipientName: 'Inas',
+      recipientFullName: 'Inas Kamila Mujahidah',
+      recipientRole: 'Staf Bidang Jaringan HASKA',
+      recipientPhoto: '', // Contoh: 'foto/shoffi.jpg' atau URL foto
+
+      // Data Pengirim
+      senderName: 'mba Salma',
+      period: 'Periode 2026 • Demisioner Desember 2026',
+
+      // Pengaturan Slide 4: Taman Bunga Bercahaya
+      flowerGarden: {
+        subtitle: 'Sebuket bunga virtual khusus untukmu',
+        title: 'Bunga Kenangan yang Terus Mekar',
+        quote: 'Semoga setiap kebaikanmu terus tumbuh, mekar, dan membawa cahaya di mana pun kamu berada. Terus bermekaran di pot manapun itu yaaa-!',
+        // Pilihan warna bunga awal: 'cyan' (persis foto referensi), 'pink', 'mixed', atau 'auto' (ikut tema)
+        defaultPalette: 'cyan'
+      },
+
+      // 3 Tab Surat Pribadi (Santai, hangat, sopan, & Islami)
+      letters: [
+        [
+          'Assalamu’alaikum warahmatullahi wabarakatuh, Inas! 🤍',
+          'Masyaallah, anakku yang paling keren iniii. Barakallah ya sayangg udah menuntaskan amanah di Haska terutama di Bidang Jaringan dengan sangat sangatt baikk.', 
+          'Terima kasih banyak ya sudah mau bertahan, berproses, dan memberikan energi terbaikmu selama di Bidang Jaringan.',
+          'Aku always bangga dan bersyukur banget ada kamu disinii. Selalu gercepp dan mau mengusahakan apapun. Loppp'
+        ],
+        [
+          'Aku juga mau minta maaf yaa atas kesalahan aku, baik dalam perkataan maupun perbuatan.',
+          'Jujur, aku sendiri masih merasa banyak kurangnya, kurang dalam membersamai kalian, kurang dalam merangkul kalian, aku minta maaf atas diriku yang masih belum optimal.',
+          'Semoga kamu berkenan memaafkan aku yaa:).'
+        ],
+        [
+          'Dan yup, sekarang kita udah resmi demisioner. Gimana perasannya? lega? seneng? atau... sedih? kayaknya semua itu jadi satu ga sii',
+          'Semoga setiap lelahmu selama di Haska menjadi pahala jariyah, dimudahkan semua urusanmu ke depan, dan selalu dikelilingi orang-orang baik dimanapun dan kapanpun itu ya. Tetap bersinar wahai manusia hebatt! ✨'
+        ]
+      ],
+
+      // 4 Polaroid Kenangan (Isi 'photo' dengan path lokal, misal 'foto/momen1.jpg')
+      polaroids: [
+        {
+          photo: 'foto/momen1.jpg',
+          caption: 'Syuro (1 dari 26)',
+          date: 'Awal Periode',
+          backStory: 'Rapat pertama yang fullteam dengan manusia-manusia kerenn, yang aku ga expect, ternyata bisa langsung se-asik itu!',
+          accentColor: '#F9A8D4'
+        },
+        {
+          photo: 'foto/momen2.jpg',
+          caption: 'Bukberr',
+          date: 'Bulan Ramadhan 2026',
+          backStory: 'Jujur, di momen bukber bareng alumni ini adalah momen ter-canggung, yakan? banyak yang canggung kann? Tapi lucu dan seru sihh.',
+          accentColor: '#93C5FD'
+        },
+        {
+          photo: 'foto/momen3.jpg',
+          caption: 'Foto Ter-gemash',
+          date: 'Momen Favorit',
+          backStory: 'Ini waktu kita take video profil dengan DC yang gemashh, wkwk. Tapi riil, se lucu ituu fotonya.',
+          accentColor: '#FDE68A'
+        },
+        {
+          photo: 'foto/momen4.jpeg',
+          caption: 'Last Syuro & Rihlah',
+          date: 'Desember 2026',
+          backStory: 'Satu bab selesai dan ditutup dengan makan-makan sampai kekenyangan. Terima kasih untuk semuanya yaa. Sampai jumpa di puncak-puncak kesuksesan berikutnya!',
+          accentColor: '#C4B5FD'
+        }
+      ],
+
+      // 6 Doa di Toples Doa
+      prayers: [
+        'Semoga Allah selalu menjaga hatimu dalam ketenangan, keikhlasan, dan keistiqomahan. 🤍',
+        'Semoga setiap langkahmu selalu dimudahkan dan dipertemukan dengan peluang terbaik.',
+        'Semoga seluruh lelah, waktu, dan pikiran yang diberikan selama ini, tercatat sebagai amal jariyah.',
+        'Semoga senantiasa diberi kesehatan, ilmu yang bermanfaat, dan rezeki yang penuh keberkahan.',
+        'Semoga Allah kabulkan satu per satu doa baik yang selama ini kamu langitkan diam-diam. ✨',
+        'Semoga ukhuwah kita semua tetap terjaga erat hingga kelak di surga-Nya.'
+      ],
+
+      // Pengaturan Slide 6: Rumus Keimanan (KaTeX) & Pengingat Ibadah Harian
+      islamicReminders: {
+        subtitle: 'Pengingat kecil biar hati tetap hangat & terjaga',
+        title: 'Rumus Keimanan & Bekal Istiqomah',
+        formulas: [
+          {
+            label: 'Persamaan Sholat & Amal Shalih',
+            tex: String.raw`\text{Berkah} = \text{Sholat} + \sum \text{Kebaikan} \cdot e^{\text{Ikhlas}}`,
+            desc: 'Jaga sholat tepat waktu! dan sekecil apa pun kebaikan akan berlipat bila diniatkan lillah.'
+          },
+          {
+            label: 'Integral Ketenangan & Istiqomah',
+            tex: String.raw`\int \left(\text{Dzikir} + \text{Tilawah}\right)\,dt = \text{Tenang} \implies \text{Ridha}`,
+            desc: 'Amal yang paling dicintai Allah adalah yang istiqomah, walau sederhana tapi rutin.'
+          }
+        ],
+        items: [
+          {
+            icon: '🌅',
+            title: 'Al-Ma’tsurat Pagi & Petang',
+            desc: 'Jangan lupa sempatkan dzikir pagi dan petang ya! insyaallah jadi pelindung hati sekaligus penenang di sela padatnya aktivitas.'
+          },
+          {
+            icon: '📖',
+            title: 'Tilawah Al-Qur’an',
+            desc: 'Walaupun cuma satu halaman atau beberapa ayat sehari, semoga harimu selalu dekat dengan cahaya Al-Qur’an.'
+          },
+          {
+            icon: '☀️',
+            title: 'Sholat Dhuha',
+            desc: 'Luangkan sebentar di pagi hari untuk Dhuha! sebagai bentuk syukur, penjemput rezeki, dan penyemangat hari.'
+          },
+          {
+            icon: '🤍',
+            title: 'Niat Baik & Semangat Istiqomah',
+            desc: 'Perbarui niat setiap pagi karena Allah. Tetap semangat menebar kebaikan! kalau lelah, istirahat sebentar lalu bangkit lagi ya!'
+          }
+        ],
+        spiritNote: '“Jaga Allah di hatimu, niscaya Allah menjagamu di setiap langkah barumu. Tetap semangat ya! ✨”'
+      },
+
+      // Data Sertifikat Apresiasi Demisioner
+      certificate: {
+        title: 'SERTIFIKAT APRESIASI & KENANGAN',
+        subtitle: 'BIDANG JARINGAN HASKA • PERIODE 2026',
+        awardPhrase:
+          'Atas dedikasi, keikhlasan, dan kontribusi terbaiknya dalam merajut silaturahim serta mengemban amanah di Bidang Jaringan Haska hingga demisioner pada Desember 2026.',
+        certificateNumber: 'HASKA/JAR/2026/01',
+        signatureText: 'mba Salma'
+      }
+    };
+
+    /* =========================================================================
+       APPLICATION ENGINE
+       ========================================================================= */
+    (function () {
+      let currentTheme = CONFIG.theme === 'blue' ? 'blue' : 'pink';
+      let currentSlide = 0;
+      const totalSlides = 8;
+
+      // Runtime photo overrides (so user can test local uploads in preview mode)
+      let runtimeProfilePhoto = CONFIG.recipientPhoto;
+      const runtimePolaroidPhotos = CONFIG.polaroids.map((p) => p.photo);
+      let activeUploadTarget = null; // 'profile' or polaroid index (0..3)
+
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const progressDots = document.getElementById('progressDots');
+      const prevSlideBtn = document.getElementById('prevSlideBtn');
+      const nextSlideBtn = document.getElementById('nextSlideBtn');
+      const slideCounterText = document.getElementById('slideCounterText');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'pointer-events-none');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0', 'pointer-events-none');
+        }, 2400);
+      }
+
+      function getInitials(name) {
+        return name
+          .split(' ')
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((w) => w[0].toUpperCase())
+          .join('');
+      }
+
+      // =====================================================================
+      // 1. THEME & DYNAMIC CONTENT SYNC
+      // =====================================================================
+      function applyTheme(theme) {
+        currentTheme = theme === 'blue' ? 'blue' : 'pink';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+
+        const isBlue = currentTheme === 'blue';
+        document.getElementById('headerBadgeIcon').textContent = isBlue ? '☁️' : '🎀';
+        document.getElementById('coverSticker').textContent = isBlue ? '✦' : '🎀';
+        document.getElementById('coverGreetingLabel').textContent = isBlue
+          ? `Untuk ${CONFIG.recipientName}, rekan amanah terbaik`
+          : `Untuk ${CONFIG.recipientName} tersayang,`;
+        document.getElementById('closingArabicGreeting').textContent = isBlue
+          ? 'Jazakallahu Khairan Katsiran'
+          : 'Jazakillahu Khairan Katsiran';
+
+        if (CONFIG.flowerGarden && CONFIG.flowerGarden.defaultPalette === 'auto') {
+          setFlowerPalette(isBlue ? 'cyan' : 'pink');
+        }
+
+        renderProfilePhotos();
+      }
+
+      function renderProfilePhotos() {
+        const initials = getInitials(CONFIG.recipientFullName || CONFIG.recipientName);
+        const bgGrad =
+          currentTheme === 'blue'
+            ? 'linear-gradient(135deg, #DBEAFE, #EFF6FF)'
+            : 'linear-gradient(135deg, #FCE7F3, #FDF2F8)';
+
+        const targets = ['coverPhotoFrame', 'certPhotoPreview', 'closingPhotoFrame'];
+        targets.forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (runtimeProfilePhoto) {
+            el.innerHTML = `<img src="${runtimeProfilePhoto}" alt="${CONFIG.recipientName}" class="w-full h-full object-cover rounded-full" />`;
+          } else {
+            el.innerHTML = `
+              <div class="w-full h-full rounded-full flex flex-col items-center justify-center" style="background: ${bgGrad};">
+                <span class="font-serif font-bold text-2xl sm:text-3xl theme-accent">${initials}</span>
+              </div>
+            `;
+          }
+        });
+      }
+
+      function populateStaticFields() {
+        document.title = `Untuk ${CONFIG.recipientName} • Bidang Jaringan HASKA`;
+        document.querySelectorAll('.js-recipient-fullname').forEach((el) => (el.textContent = CONFIG.recipientFullName));
+        document.querySelectorAll('.js-recipient-role').forEach((el) => (el.textContent = CONFIG.recipientRole));
+        document.querySelectorAll('.js-sender-name').forEach((el) => (el.textContent = CONFIG.senderName));
+        document.querySelectorAll('.js-sender-role').forEach((el) => (el.textContent = CONFIG.senderRole));
+
+        if (CONFIG.flowerGarden) {
+          document.getElementById('gardenSubtitle').textContent = CONFIG.flowerGarden.subtitle;
+          document.getElementById('gardenTitle').textContent = CONFIG.flowerGarden.title;
+          document.getElementById('gardenQuote').textContent = CONFIG.flowerGarden.quote;
+        }
+
+        if (CONFIG.islamicReminders) {
+          document.getElementById('imanSubtitle').textContent = CONFIG.islamicReminders.subtitle;
+          document.getElementById('imanTitle').textContent = CONFIG.islamicReminders.title;
+          document.getElementById('imanSpiritNote').textContent = CONFIG.islamicReminders.spiritNote;
+          const [f1, f2] = CONFIG.islamicReminders.formulas;
+          if (f1) {
+            document.getElementById('katexImanTitle1').textContent = f1.label;
+            document.getElementById('katexImanDesc1').textContent = f1.desc;
+          }
+          if (f2) {
+            document.getElementById('katexImanTitle2').textContent = f2.label;
+            document.getElementById('katexImanDesc2').textContent = f2.desc;
+          }
+        }
+
+        document.getElementById('certHeaderTitle').textContent = CONFIG.certificate.title;
+        document.getElementById('certHeaderSub').textContent = CONFIG.certificate.subtitle;
+        document.getElementById('certAwardPhrase').textContent = CONFIG.certificate.awardPhrase;
+        document.getElementById('certNumberText').textContent = CONFIG.certificate.certificateNumber;
+        document.getElementById('certSignatureText').textContent = CONFIG.certificate.signatureText;
+
+        if (CONFIG.pinCode) {
+          document.getElementById('pinGateBox').classList.remove('hidden');
+        }
+        if (CONFIG.previewTools) {
+          const btn = document.getElementById('previewToolsBtn');
+          btn.classList.remove('hidden');
+          btn.classList.add('flex');
+        }
+      }
+
+      // =====================================================================
+      // 2. SLIDE NAVIGATION (BUTTONS, DOTS, KEYBOARD, TOUCH SWIPE)
+      // =====================================================================
+      function buildProgressDots() {
+        progressDots.innerHTML = '';
+        for (let i = 0; i < totalSlides; i++) {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', `Ke Slide ${i + 1}`);
+          dot.className =
+            i === currentSlide
+              ? 'w-5 sm:w-6 h-2 rounded-full transition-all duration-300'
+              : 'w-2 h-2 rounded-full opacity-35 hover:opacity-70 transition-all duration-300';
+          dot.style.backgroundColor = 'var(--accent-dark)';
+          dot.addEventListener('click', () => goToSlide(i));
+          progressDots.appendChild(dot);
+        }
+      }
+
+      function goToSlide(index) {
+        if (index < 0 || index >= totalSlides || index === currentSlide) return;
+
+        if (currentSlide === 0 && index > 0 && CONFIG.pinCode) {
+          const inputVal = document.getElementById('pinGateInput').value.trim();
+          if (inputVal !== CONFIG.pinCode) {
+            document.getElementById('pinGateError').classList.remove('hidden');
+            showToast('Masukkan PIN dulu ya!');
+            return;
+          }
+        }
+
+        const prevIdx = currentSlide;
+        slides[prevIdx].classList.remove('active');
+        if (index > prevIdx) slides[prevIdx].classList.add('exit-left');
+        setTimeout(() => slides[prevIdx].classList.remove('exit-left'), 450);
+
+        currentSlide = index;
+        slides[currentSlide].classList.add('active');
+        slides[currentSlide].scrollTop = 0;
+
+        slideCounterText.textContent = `Slide ${currentSlide + 1} / ${totalSlides}`;
+        prevSlideBtn.disabled = currentSlide === 0;
+        nextSlideBtn.disabled = currentSlide === totalSlides - 1;
+        buildProgressDots();
+
+        if (currentSlide === 3) {
+          startFlowerGarden(true);
+        } else {
+          stopFlowerGarden();
+        }
+
+        if (currentSlide === 5) {
+          renderIslamicKaTeX();
+        }
+      }
+
+      prevSlideBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+      nextSlideBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+        if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+      });
+
+      // Touch Swipe Support
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const stage = document.getElementById('slidesStage');
+      stage.addEventListener(
+        'touchstart',
+        (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+          touchStartY = e.changedTouches[0].screenY;
+        },
+        { passive: true }
+      );
+      stage.addEventListener(
+        'touchend',
+        (e) => {
+          const dx = e.changedTouches[0].screenX - touchStartX;
+          const dy = e.changedTouches[0].screenY - touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) goToSlide(currentSlide + 1);
+            else goToSlide(currentSlide - 1);
+          }
+        },
+        { passive: true }
+      );
+
+      // Slide 1 CTA
+      document.getElementById('openDeckBtn').addEventListener('click', () => {
+        if (CONFIG.pinCode) {
+          const val = document.getElementById('pinGateInput').value.trim();
+          if (val !== CONFIG.pinCode) {
+            document.getElementById('pinGateError').classList.remove('hidden');
+            return;
+          }
+          document.getElementById('pinGateError').classList.add('hidden');
+        }
+        launchConfetti(55);
+        goToSlide(1);
+      });
+
+      // =====================================================================
+      // 3. SLIDE 2: SURAT PRIBADI (3 TAB & REACTION STAMP)
+      // =====================================================================
+      const letterBody = document.getElementById('letterBody');
+      const letterTabBtns = Array.from(document.querySelectorAll('.ltab-btn'));
+      const heartStampBtn = document.getElementById('heartStampBtn');
+      const heartStampText = document.getElementById('heartStampText');
+      let heartSaved = false;
+
+      function renderLetterTab(idx) {
+        const paragraphs = CONFIG.letters[idx] || [];
+        letterBody.innerHTML = paragraphs.map((p) => `<p>${p}</p>`).join('');
+        letterBody.scrollTop = 0;
+
+        letterTabBtns.forEach((btn, i) => {
+          if (i === idx) {
+            btn.classList.remove('theme-btn-outline');
+            btn.classList.add('theme-btn');
+          } else {
+            btn.classList.remove('theme-btn');
+            btn.classList.add('theme-btn-outline');
+          }
+        });
+      }
+
+      letterTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          renderLetterTab(Number(btn.dataset.ltab));
+        });
+      });
+
+      heartStampBtn.addEventListener('click', (e) => {
+        heartSaved = !heartSaved;
+        if (heartSaved) {
+          heartStampText.textContent = 'Tersimpan di Hati 💖';
+          heartStampBtn.classList.remove('theme-btn-outline');
+          heartStampBtn.classList.add('theme-btn');
+          spawnSparkles(e.clientX, e.clientY);
+          showToast('Surat tersimpan di hati 🤍');
+        } else {
+          heartStampText.textContent = 'Simpan di Hati 🤍';
+          heartStampBtn.classList.remove('theme-btn');
+          heartStampBtn.classList.add('theme-btn-outline');
+        }
+      });
+
+      // =====================================================================
+      // 4. SLIDE 3: GALERI POLAROID (3D FLIP & FOTO MOMEN)
+      // =====================================================================
+      const polaroidsGrid = document.getElementById('polaroidsGrid');
+
+      function renderPolaroids() {
+        polaroidsGrid.innerHTML = '';
+        CONFIG.polaroids.forEach((p, idx) => {
+          const photoSrc = runtimePolaroidPhotos[idx];
+          const tilt = idx % 2 === 0 ? '-rotate-1' : 'rotate-1';
+          const card = document.createElement('div');
+          card.className = `polaroid-card h-52 sm:h-64 select-none ${tilt}`;
+
+          const photoContent = photoSrc
+            ? `<img src="${photoSrc}" alt="${p.caption}" class="w-full h-full object-cover" />`
+            : `<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center" style="background: linear-gradient(135deg, ${p.accentColor}44, ${p.accentColor}99);">
+                 <span class="text-2xl mb-1">📸</span>
+                 <span class="text-[10px] font-semibold theme-muted leading-tight">${p.date}</span>
+               </div>`;
+
+          const uploadBadge = CONFIG.previewTools
+            ? `<button type="button" data-upload-idx="${idx}" class="polaroid-upload-btn absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-white/90 border border-[var(--border-soft)] shadow flex items-center justify-center text-xs hover:scale-110 transition" title="Uji Upload Foto Polaroid #${idx + 1}">📷</button>`
+            : '';
+
+          card.innerHTML = `
+            <div class="polaroid-inner">
+              <!-- Front Face -->
+              <div class="polaroid-face bg-white p-2.5 pb-3 shadow-md border border-[var(--border-soft)] flex flex-col">
+                <div class="relative flex-1 rounded-xl overflow-hidden bg-slate-50 mb-2">
+                  ${photoContent}
+                  ${uploadBadge}
+                </div>
+                <div class="text-center px-1">
+                  <p class="font-hand text-base sm:text-lg font-bold leading-tight truncate text-[var(--ink)]">${p.caption}</p>
+                  <p class="text-[10px] theme-muted">${p.date}</p>
+                </div>
+              </div>
+
+              <!-- Back Face -->
+              <div class="polaroid-face polaroid-back theme-card p-3.5 sm:p-4 flex flex-col justify-between text-center" style="border-top: 4px solid ${p.accentColor};">
+                <span class="text-[10px] font-bold uppercase tracking-wider theme-accent">${p.date}</span>
+                <p class="text-[11px] sm:text-xs leading-relaxed text-[var(--ink)] overflow-y-auto my-1">${p.backStory}</p>
+                <span class="font-hand text-sm theme-muted">Ketuk untuk balik ↻</span>
+              </div>
+            </div>
+          `;
+
+          card.addEventListener('click', (e) => {
+            const uploadBtn = e.target.closest('.polaroid-upload-btn');
+            if (uploadBtn) {
+              e.stopPropagation();
+              activeUploadTarget = Number(uploadBtn.dataset.uploadIdx);
+              document.getElementById('photoUploadInput').click();
+              return;
+            }
+            card.classList.toggle('flipped');
+          });
+
+          polaroidsGrid.appendChild(card);
+        });
+      }
+
+      // =====================================================================
+      // 5. SLIDE 4: TAMAN BUNGA BERCAHAYA (BLOOMING NIGHT GARDEN CANVAS)
+      // =====================================================================
+      const flowerCanvas = document.getElementById('flowerCanvas');
+      const fCtx = flowerCanvas.getContext('2d');
+      const flowerPaletteBtn = document.getElementById('flowerPaletteBtn');
+      const replayFlowersBtn = document.getElementById('replayFlowersBtn');
+
+      const PALETTES = {
+        cyan: {
+          label: '🩵 Cyan',
+          outer: '#38bdf8',
+          mid: '#a5f3fc',
+          inner: '#f0fdff',
+          glow: 'rgba(103, 232, 249, 0.55)',
+          core: '#fde047',
+          coreGlow: 'rgba(250, 204, 21, 0.85)'
+        },
+        pink: {
+          label: '🌸 Pink',
+          outer: '#f472b6',
+          mid: '#fbcfe8',
+          inner: '#fff5fa',
+          glow: 'rgba(244, 114, 182, 0.52)',
+          core: '#fde047',
+          coreGlow: 'rgba(251, 191, 36, 0.85)'
+        },
+        mixed: {
+          label: '✨ Campur',
+          variants: ['cyan', 'pink']
+        }
+      };
+
+      const paletteOrder = ['cyan', 'pink', 'mixed'];
+      let activePalette = (CONFIG.flowerGarden && CONFIG.flowerGarden.defaultPalette) || 'cyan';
+      if (activePalette === 'auto') {
+        activePalette = currentTheme === 'blue' ? 'cyan' : 'pink';
+      }
+      if (!PALETTES[activePalette]) activePalette = 'cyan';
+
+      function setFlowerPalette(name) {
+        activePalette = PALETTES[name] ? name : 'cyan';
+        flowerPaletteBtn.textContent = PALETTES[activePalette].label;
+      }
+      setFlowerPalette(activePalette);
+
+      let fWidth = 600;
+      let fHeight = 340;
+      let fAnimId = null;
+      let fStartTime = 0;
+      let flowers = [];
+      let grassBlades = [];
+      let fireflies = [];
+      let stars = [];
+
+      function easeOutCubic(t) {
+        const c = Math.max(0, Math.min(1, t));
+        return 1 - Math.pow(1 - c, 3);
+      }
+
+      function resizeFlowerCanvas() {
+        const rect = flowerCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fWidth = rect.width;
+        fHeight = rect.height;
+        flowerCanvas.width = Math.round(fWidth * dpr);
+        flowerCanvas.height = Math.round(fHeight * dpr);
+        fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createFlowerObj(opts) {
+        return {
+          baseXRatio: opts.baseXRatio,
+          tipXRatio: opts.tipXRatio,
+          tipYRatio: opts.tipYRatio,
+          curveOffset: opts.curveOffset,
+          scale: opts.scale || 1,
+          delay: opts.delay || 0,
+          growDuration: opts.growDuration || 1.65,
+          bloomDuration: opts.bloomDuration || 1.15,
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: 1.05 + Math.random() * 0.45,
+          swayAmp: 6 + Math.random() * 5,
+          variantIdx: opts.variantIdx ?? Math.floor(Math.random() * 2),
+          bornAt: opts.bornAt ?? 0,
+          leaves: [
+            { t: 0.34, side: -1, size: 1.0 },
+            { t: 0.52, side: 1, size: 0.92 },
+            { t: 0.68, side: -1, size: 0.78 }
+          ]
+        };
+      }
+
+      function initGardenScene() {
+        resizeFlowerCanvas();
+
+        flowers = [
+          createFlowerObj({ baseXRatio: 0.50, tipXRatio: 0.50, tipYRatio: 0.24, curveOffset: -18, scale: 1.18, delay: 0.05, variantIdx: 0 }),
+          createFlowerObj({ baseXRatio: 0.43, tipXRatio: 0.33, tipYRatio: 0.35, curveOffset: -42, scale: 1.02, delay: 0.28, variantIdx: 1 }),
+          createFlowerObj({ baseXRatio: 0.57, tipXRatio: 0.67, tipYRatio: 0.34, curveOffset: 42, scale: 1.05, delay: 0.42, variantIdx: 0 }),
+          createFlowerObj({ baseXRatio: 0.34, tipXRatio: 0.20, tipYRatio: 0.48, curveOffset: -34, scale: 0.82, delay: 0.65, variantIdx: 1 }),
+          createFlowerObj({ baseXRatio: 0.66, tipXRatio: 0.80, tipYRatio: 0.47, curveOffset: 34, scale: 0.84, delay: 0.78, variantIdx: 1 })
+        ];
+
+        grassBlades = [];
+        const bladeCount = 46;
+        for (let i = 0; i < bladeCount; i++) {
+          const xRatio = (i + Math.random() * 0.7) / bladeCount;
+          const distFromCenter = Math.abs(xRatio - 0.5);
+          grassBlades.push({
+            xRatio,
+            heightRatio: (0.16 + Math.random() * 0.22) * (1.15 - distFromCenter * 0.55),
+            bend: (xRatio - 0.5) * 90 + (Math.random() - 0.5) * 55,
+            width: 3 + Math.random() * 4.5,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.1 + Math.random() * 0.9,
+            hue: 162 + Math.random() * 20,
+            lightness: 24 + Math.random() * 22,
+            alpha: 0.55 + Math.random() * 0.4
+          });
+        }
+
+        fireflies = [];
+        for (let i = 0; i < 38; i++) {
+          fireflies.push({
+            x: Math.random() * fWidth,
+            y: Math.random() * fHeight,
+            r: 1.2 + Math.random() * 2.4,
+            vy: 8 + Math.random() * 18,
+            vxAmp: 12 + Math.random() * 18,
+            phase: Math.random() * Math.PI * 2,
+            gold: Math.random() > 0.32
+          });
+        }
+
+        stars = [];
+        for (let i = 0; i < 28; i++) {
+          stars.push({
+            x: Math.random(),
+            y: Math.random() * 0.55,
+            r: 0.5 + Math.random() * 1.1,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function getFlowerColors(variantIdx) {
+        if (activePalette === 'mixed') {
+          const key = PALETTES.mixed.variants[variantIdx % PALETTES.mixed.variants.length];
+          return PALETTES[key];
+        }
+        return PALETTES[activePalette] || PALETTES.cyan;
+      }
+
+      function quadPoint(p0, p1, p2, t) {
+        const inv = 1 - t;
+        return {
+          x: inv * inv * p0.x + 2 * inv * t * p1.x + t * t * p2.x,
+          y: inv * inv * p0.y + 2 * inv * t * p1.y + t * t * p2.y
+        };
+      }
+
+      function drawLeaf(x, y, angle, length, width, progress) {
+        if (progress <= 0.02) return;
+        const l = length * progress;
+        const w = width * progress;
+        fCtx.save();
+        fCtx.translate(x, y);
+        fCtx.rotate(angle);
+
+        const grad = fCtx.createLinearGradient(0, 0, l, 0);
+        grad.addColorStop(0, '#0f766e');
+        grad.addColorStop(0.55, '#14b8a6');
+        grad.addColorStop(1, '#5eead4');
+
+        fCtx.fillStyle = grad;
+        fCtx.shadowColor = 'rgba(45, 212, 191, 0.35)';
+        fCtx.shadowBlur = 10;
+        fCtx.beginPath();
+        fCtx.moveTo(0, 0);
+        fCtx.quadraticCurveTo(l * 0.45, -w, l, 0);
+        fCtx.quadraticCurveTo(l * 0.45, w * 0.72, 0, 0);
+        fCtx.fill();
+
+        fCtx.shadowBlur = 0;
+        fCtx.strokeStyle = 'rgba(204, 251, 241, 0.45)';
+        fCtx.lineWidth = 1;
+        fCtx.beginPath();
+        fCtx.moveTo(2, 0);
+        fCtx.lineTo(l * 0.82, 0);
+        fCtx.stroke();
+
+        fCtx.restore();
+      }
+
+      function drawFlowerHead(x, y, baseSize, bloomProgress, colors, time, swayPhase) {
+        if (bloomProgress <= 0.01) return;
+        const p = easeOutCubic(bloomProgress);
+        const radius = baseSize * (0.25 + 0.75 * p);
+
+        fCtx.save();
+        fCtx.translate(x, y);
+        fCtx.rotate(Math.sin(time * 1.1 + swayPhase) * 0.06);
+
+        const halo = fCtx.createRadialGradient(0, 0, radius * 0.1, 0, 0, radius * 2.15);
+        halo.addColorStop(0, colors.glow);
+        halo.addColorStop(0.55, colors.glow.replace(/0\.\d+\)/, '0.16)'));
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        fCtx.fillStyle = halo;
+        fCtx.beginPath();
+        fCtx.arc(0, 0, radius * 2.15, 0, Math.PI * 2);
+        fCtx.fill();
+
+        const outerCount = 5;
+        for (let i = 0; i < outerCount; i++) {
+          const ang = (i * Math.PI * 2) / outerCount - Math.PI / 2;
+          const petalLen = radius * (1.05 + 0.12 * p);
+          const petalW = radius * (0.42 + 0.18 * p);
+
+          fCtx.save();
+          fCtx.rotate(ang);
+          const pg = fCtx.createLinearGradient(0, 0, 0, -petalLen);
+          pg.addColorStop(0, colors.outer);
+          pg.addColorStop(0.5, colors.mid);
+          pg.addColorStop(1, colors.inner);
+
+          fCtx.fillStyle = pg;
+          fCtx.shadowColor = colors.glow;
+          fCtx.shadowBlur = 14;
+          fCtx.beginPath();
+          fCtx.moveTo(0, 0);
+          fCtx.bezierCurveTo(-petalW, -petalLen * 0.35, -petalW * 0.85, -petalLen * 0.95, 0, -petalLen);
+          fCtx.bezierCurveTo(petalW * 0.85, -petalLen * 0.95, petalW, -petalLen * 0.35, 0, 0);
+          fCtx.fill();
+          fCtx.restore();
+        }
+
+        const innerCount = 5;
+        for (let i = 0; i < innerCount; i++) {
+          const ang = (i * Math.PI * 2) / innerCount - Math.PI / 2 + Math.PI / innerCount;
+          const petalLen = radius * 0.72 * p;
+          const petalW = radius * 0.34 * p;
+
+          fCtx.save();
+          fCtx.rotate(ang);
+          const ig = fCtx.createLinearGradient(0, 0, 0, -petalLen);
+          ig.addColorStop(0, colors.mid);
+          ig.addColorStop(1, '#ffffff');
+
+          fCtx.fillStyle = ig;
+          fCtx.globalAlpha = 0.92;
+          fCtx.beginPath();
+          fCtx.moveTo(0, 0);
+          fCtx.bezierCurveTo(-petalW, -petalLen * 0.3, -petalW * 0.75, -petalLen * 0.9, 0, -petalLen);
+          fCtx.bezierCurveTo(petalW * 0.75, -petalLen * 0.9, petalW, -petalLen * 0.3, 0, 0);
+          fCtx.fill();
+          fCtx.restore();
+        }
+
+        fCtx.globalAlpha = 1;
+        const coreR = radius * 0.28 * p;
+        const coreGrad = fCtx.createRadialGradient(0, 0, 1, 0, 0, coreR * 1.45);
+        coreGrad.addColorStop(0, '#ffffff');
+        coreGrad.addColorStop(0.35, colors.core);
+        coreGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        fCtx.fillStyle = coreGrad;
+        fCtx.shadowColor = colors.coreGlow;
+        fCtx.shadowBlur = 16;
+        fCtx.beginPath();
+        fCtx.arc(0, 0, coreR * 1.45, 0, Math.PI * 2);
+        fCtx.fill();
+
+        fCtx.shadowBlur = 6;
+        fCtx.fillStyle = '#fef9c3';
+        for (let d = 0; d < 6; d++) {
+          const da = (d * Math.PI * 2) / 6 + time * 0.2;
+          fCtx.beginPath();
+          fCtx.arc(Math.cos(da) * coreR * 0.75, Math.sin(da) * coreR * 0.75, 1.4, 0, Math.PI * 2);
+          fCtx.fill();
+        }
+
+        fCtx.restore();
+      }
+
+      function renderFlowerFrame(now) {
+        const elapsed = (now - fStartTime) / 1000;
+        fCtx.clearRect(0, 0, fWidth, fHeight);
+
+        stars.forEach((st) => {
+          const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(elapsed * 1.8 + st.phase));
+          fCtx.fillStyle = `rgba(224, 242, 254, ${alpha})`;
+          fCtx.beginPath();
+          fCtx.arc(st.x * fWidth, st.y * fHeight, st.r, 0, Math.PI * 2);
+          fCtx.fill();
+        });
+
+        const mist = fCtx.createRadialGradient(fWidth * 0.5, fHeight * 1.05, 10, fWidth * 0.5, fHeight * 0.95, fWidth * 0.55);
+        mist.addColorStop(0, 'rgba(20, 184, 166, 0.24)');
+        mist.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        fCtx.fillStyle = mist;
+        fCtx.fillRect(0, fHeight * 0.5, fWidth, fHeight * 0.5);
+
+        const grassGrow = easeOutCubic(elapsed / 1.1);
+        grassBlades.forEach((b, idx) => {
+          if (idx % 2 !== 0) return;
+          drawGrassBlade(b, elapsed, grassGrow);
+        });
+
+        const baseFlowerRadius = Math.min(fWidth, fHeight) * 0.088;
+        flowers.forEach((fl) => {
+          const localTime = elapsed - fl.bornAt - fl.delay;
+          if (localTime <= 0) return;
+
+          const stemT = easeOutCubic(localTime / fl.growDuration);
+          const sway = Math.sin(elapsed * fl.swaySpeed + fl.swayPhase) * fl.swayAmp * stemT;
+
+          const p0 = { x: fl.baseXRatio * fWidth, y: fHeight + 8 };
+          const p2Full = { x: fl.tipXRatio * fWidth + sway, y: fl.tipYRatio * fHeight };
+          const p1Full = {
+            x: (p0.x + p2Full.x) / 2 + fl.curveOffset + sway * 0.45,
+            y: (p0.y + p2Full.y) / 2 + 12
+          };
+
+          const stemGrad = fCtx.createLinearGradient(p0.x, p0.y, p2Full.x, p2Full.y);
+          stemGrad.addColorStop(0, '#064e3b');
+          stemGrad.addColorStop(0.5, '#0d9488');
+          stemGrad.addColorStop(1, '#2dd4bf');
+
+          fCtx.save();
+          fCtx.strokeStyle = stemGrad;
+          fCtx.lineWidth = Math.max(2.5, 4.4 * fl.scale);
+          fCtx.lineCap = 'round';
+          fCtx.shadowColor = 'rgba(45, 212, 191, 0.28)';
+          fCtx.shadowBlur = 8;
+          fCtx.beginPath();
+          fCtx.moveTo(p0.x, p0.y);
+          const steps = 24;
+          let tipPt = p0;
+          for (let s = 1; s <= steps; s++) {
+            const tt = (s / steps) * stemT;
+            tipPt = quadPoint(p0, p1Full, p2Full, tt);
+            fCtx.lineTo(tipPt.x, tipPt.y);
+          }
+          fCtx.stroke();
+          fCtx.restore();
+
+          fl.leaves.forEach((lf) => {
+            if (stemT > lf.t) {
+              const leafProg = easeOutCubic((stemT - lf.t) / (1 - lf.t + 0.15));
+              const pt = quadPoint(p0, p1Full, p2Full, lf.t);
+              const angle = lf.side < 0 ? -Math.PI * 0.78 : -Math.PI * 0.22;
+              const leafWave = Math.sin(elapsed * 1.4 + fl.swayPhase + lf.t * 4) * 0.08;
+              drawLeaf(
+                pt.x,
+                pt.y,
+                angle + leafWave,
+                34 * fl.scale * lf.size,
+                11 * fl.scale * lf.size,
+                leafProg
+              );
+            }
+          });
+
+          const bloomStart = fl.growDuration * 0.65;
+          if (localTime > bloomStart) {
+            const bloomProg = (localTime - bloomStart) / fl.bloomDuration;
+            const colors = getFlowerColors(fl.variantIdx);
+            drawFlowerHead(tipPt.x, tipPt.y, baseFlowerRadius * fl.scale, bloomProg, colors, elapsed, fl.swayPhase);
+          }
+        });
+
+        grassBlades.forEach((b, idx) => {
+          if (idx % 2 === 0) return;
+          drawGrassBlade(b, elapsed, grassGrow);
+        });
+
+        fireflies.forEach((ff) => {
+          ff.y -= ff.vy * 0.016;
+          if (ff.y < -12) {
+            ff.y = fHeight + 10;
+            ff.x = Math.random() * fWidth;
+          }
+          const drawX = ff.x + Math.sin(elapsed * 1.3 + ff.phase) * ff.vxAmp;
+          const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * 2.8 + ff.phase));
+          const col = ff.gold
+            ? `rgba(253, 224, 71, ${pulse})`
+            : activePalette === 'pink'
+              ? `rgba(249, 168, 212, ${pulse})`
+              : `rgba(125, 211, 252, ${pulse})`;
+
+          fCtx.save();
+          fCtx.fillStyle = col;
+          fCtx.shadowColor = col;
+          fCtx.shadowBlur = 12;
+          fCtx.beginPath();
+          fCtx.arc(drawX, ff.y, ff.r, 0, Math.PI * 2);
+          fCtx.fill();
+          fCtx.restore();
+        });
+
+        fAnimId = requestAnimationFrame(renderFlowerFrame);
+      }
+
+      function drawGrassBlade(b, elapsed, grow) {
+        const bx = b.xRatio * fWidth;
+        const by = fHeight + 6;
+        const h = b.heightRatio * fHeight * grow;
+        const sway = Math.sin(elapsed * b.speed + b.phase) * 10;
+        const tipX = bx + b.bend * grow + sway;
+        const tipY = by - h;
+        const ctrlX = bx + b.bend * 0.35 * grow;
+        const ctrlY = by - h * 0.58;
+
+        fCtx.save();
+        fCtx.fillStyle = `hsla(${b.hue}, 72%, ${b.lightness}%, ${b.alpha})`;
+        fCtx.beginPath();
+        fCtx.moveTo(bx - b.width * 0.5, by);
+        fCtx.quadraticCurveTo(ctrlX - b.width * 0.25, ctrlY, tipX, tipY);
+        fCtx.quadraticCurveTo(ctrlX + b.width * 0.3, ctrlY, bx + b.width * 0.5, by);
+        fCtx.closePath();
+        fCtx.fill();
+        fCtx.restore();
+      }
+
+      function startFlowerGarden(reset = false) {
+        if (reset || flowers.length === 0) {
+          initGardenScene();
+          fStartTime = performance.now();
+        } else {
+          resizeFlowerCanvas();
+        }
+        if (!fAnimId) {
+          fAnimId = requestAnimationFrame(renderFlowerFrame);
+        }
+      }
+
+      function stopFlowerGarden() {
+        if (fAnimId) {
+          cancelAnimationFrame(fAnimId);
+          fAnimId = null;
+        }
+      }
+
+      flowerCanvas.addEventListener('click', (e) => {
+        const rect = flowerCanvas.getBoundingClientRect();
+        const xRatio = Math.max(0.08, Math.min(0.92, (e.clientX - rect.left) / rect.width));
+        const yRatio = Math.max(0.18, Math.min(0.68, (e.clientY - rect.top) / rect.height));
+        const nowSec = (performance.now() - fStartTime) / 1000;
+
+        if (flowers.length >= 16) {
+          flowers.splice(5, 1);
+        }
+        flowers.push(
+          createFlowerObj({
+            baseXRatio: Math.max(0.1, Math.min(0.9, xRatio + (Math.random() - 0.5) * 0.12)),
+            tipXRatio: xRatio,
+            tipYRatio: yRatio,
+            curveOffset: (Math.random() - 0.5) * 45,
+            scale: 0.72 + Math.random() * 0.35,
+            delay: 0,
+            growDuration: 1.15,
+            bloomDuration: 0.9,
+            bornAt: nowSec
+          })
+        );
+        spawnSparkles(e.clientX, e.clientY);
+      });
+
+      flowerPaletteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nextIdx = (paletteOrder.indexOf(activePalette) + 1) % paletteOrder.length;
+        setFlowerPalette(paletteOrder[nextIdx]);
+        showToast(`Warna bunga: ${PALETTES[activePalette].label}`);
+      });
+
+      replayFlowersBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startFlowerGarden(true);
+        showToast('Memekarkan ulang taman bunga ✨');
+      });
+
+      window.addEventListener('resize', () => {
+        if (currentSlide === 3) resizeFlowerCanvas();
+      });
+
+      // =====================================================================
+      // 6. SLIDE 5: TOPLES DOA & AAMIIN
+      // =====================================================================
+      let prayerPtr = 0;
+      const collectedPrayers = new Set();
+      const prayerJarSvg = document.getElementById('prayerJarSvg');
+      const prayerCardText = document.getElementById('prayerCardText');
+      const aamiinPrayerBtn = document.getElementById('aamiinPrayerBtn');
+      const prayerCounter = document.getElementById('prayerCounter');
+      let currentPrayerIdx = -1;
+
+      function takePrayer() {
+        prayerJarSvg.classList.remove('jar-shake');
+        void prayerJarSvg.offsetWidth;
+        prayerJarSvg.classList.add('jar-shake');
+
+        currentPrayerIdx = prayerPtr % CONFIG.prayers.length;
+        prayerPtr++;
+        prayerCardText.textContent = `“${CONFIG.prayers[currentPrayerIdx]}”`;
+        aamiinPrayerBtn.classList.remove('hidden');
+      }
+
+      document.getElementById('jarTriggerBtn').addEventListener('click', takePrayer);
+      document.getElementById('takePrayerBtn').addEventListener('click', takePrayer);
+
+      aamiinPrayerBtn.addEventListener('click', (e) => {
+        if (currentPrayerIdx >= 0) collectedPrayers.add(currentPrayerIdx);
+        prayerCounter.textContent = `${collectedPrayers.size} / ${CONFIG.prayers.length} Terkumpul`;
+        spawnSparkles(e.clientX, e.clientY);
+        showToast('Aamiin Ya Rabbal ‘Alamin 🤲');
+        if (collectedPrayers.size === CONFIG.prayers.length) {
+          launchConfetti(50);
+        }
+      });
+
+      // =====================================================================
+      // 7. SLIDE 6: RUMUS KEIMANAN (KaTeX) & PENGINGAT IBADAH HARIAN
+      // =====================================================================
+      const imanReminderGrid = document.getElementById('imanReminderGrid');
+      const committedReminders = new Set();
+
+      function safeKatex(tex, targetId) {
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        if (window.katex && typeof window.katex.render === 'function') {
+          try {
+            window.katex.render(tex, el, { displayMode: true, throwOnError: false });
+          } catch (e) {
+            el.textContent = tex;
+          }
+        } else {
+          el.textContent = tex;
+        }
+      }
+
+      function renderIslamicKaTeX() {
+        const formulas = (CONFIG.islamicReminders && CONFIG.islamicReminders.formulas) || [];
+        if (formulas[0]) safeKatex(formulas[0].tex, 'katexIman1');
+        if (formulas[1]) safeKatex(formulas[1].tex, 'katexIman2');
+      }
+
+      function renderIslamicReminders() {
+        imanReminderGrid.innerHTML = '';
+        const items = (CONFIG.islamicReminders && CONFIG.islamicReminders.items) || [];
+        items.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'reminder-card rounded-2xl p-3 text-left flex items-start gap-2.5';
+          btn.innerHTML = `
+            <span class="w-8 h-8 rounded-xl theme-soft flex items-center justify-center text-base shrink-0 mt-0.5">${item.icon}</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1.5">
+                <p class="text-xs font-bold leading-snug text-[var(--ink)]">${item.title}</p>
+                <span class="insya-badge text-[9px] font-bold px-2 py-0.5 rounded-full theme-softer theme-muted shrink-0 transition-all">Niatkan</span>
+              </div>
+              <p class="text-[11px] theme-muted leading-snug mt-0.5">${item.desc}</p>
+            </div>
+          `;
+
+          btn.addEventListener('click', (e) => {
+            const badge = btn.querySelector('.insya-badge');
+            if (committedReminders.has(idx)) {
+              committedReminders.delete(idx);
+              btn.classList.remove('committed');
+              badge.textContent = 'Niatkan';
+              badge.className = 'insya-badge text-[9px] font-bold px-2 py-0.5 rounded-full theme-softer theme-muted shrink-0 transition-all';
+            } else {
+              committedReminders.add(idx);
+              btn.classList.add('committed');
+              badge.textContent = 'InsyaAllah 🤍';
+              badge.className = 'insya-badge text-[9px] font-bold px-2 py-0.5 rounded-full theme-btn shrink-0 transition-all';
+              spawnSparkles(e.clientX, e.clientY);
+              showToast(`Bismillah, semoga istiqomah ${item.title} 🤍`);
+              if (committedReminders.size === items.length) {
+                launchConfetti(45);
+              }
+            }
+          });
+
+          imanReminderGrid.appendChild(btn);
+        });
+      }
+
+      // =====================================================================
+      // 8. SLIDE 7: HIGH-RES PNG CERTIFICATE GENERATOR (1600x1130px)
+      // =====================================================================
+      function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(' ');
+        let line = '';
+        let curY = y;
+        for (let n = 0; n < words.length; n++) {
+          const testLine = line + words[n] + ' ';
+          if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), x, curY);
+            line = words[n] + ' ';
+            curY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line.trim(), x, curY);
+      }
+
+      function generateCertificatePNG() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1600;
+        canvas.height = 1130;
+        const ctx = canvas.getContext('2d');
+        const isBlue = currentTheme === 'blue';
+
+        const bg1 = isBlue ? '#F4F9FF' : '#FFF7FA';
+        const bg2 = isBlue ? '#DBEAFE' : '#FCE7F3';
+        const accent = isBlue ? '#1D4ED8' : '#BE185D';
+        const accentLight = isBlue ? '#93C5FD' : '#F9A8D4';
+        const ink = isBlue ? '#172B4D' : '#4A1D34';
+        const muted = isBlue ? '#4A648C' : '#834766';
+
+        // Background
+        const grad = ctx.createLinearGradient(0, 0, 1600, 1130);
+        grad.addColorStop(0, '#FFFFFF');
+        grad.addColorStop(0.55, bg1);
+        grad.addColorStop(1, bg2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1600, 1130);
+
+        // Double Ornamental Border
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 8;
+        ctx.strokeRect(46, 46, 1508, 1038);
+
+        ctx.strokeStyle = '#D97706';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(66, 66, 1468, 998);
+
+        // Corner Flourishes
+        ctx.fillStyle = accentLight;
+        [
+          [82, 82],
+          [1518, 82],
+          [82, 1048],
+          [1518, 1048]
+        ].forEach(([cx, cy]) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Header
+        ctx.textAlign = 'center';
+        ctx.fillStyle = accent;
+        ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(CONFIG.certificate.title, 800, 155);
+
+        ctx.fillStyle = muted;
+        ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(CONFIG.certificate.subtitle, 800, 192);
+
+        const finishDrawing = (img) => {
+          const cx = 800,
+            cy = 340,
+            r = 100;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + 8, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#D97706';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.clip();
+
+          if (img) {
+            const scale = Math.max((r * 2) / img.width, (r * 2) / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+          } else {
+            ctx.fillStyle = bg2;
+            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+            ctx.fillStyle = accent;
+            ctx.font = '700 64px "Playfair Display", Georgia, serif';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(getInitials(CONFIG.recipientFullName), cx, cy + 4);
+            ctx.textBaseline = 'alphabetic';
+          }
+          ctx.restore();
+
+          // Recipient Info
+          ctx.textAlign = 'center';
+          ctx.fillStyle = muted;
+          ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText('Diberikan dengan penuh rasa syukur kepada:', 800, 505);
+
+          ctx.fillStyle = ink;
+          ctx.font = '700 66px "Playfair Display", Georgia, serif';
+          ctx.fillText(CONFIG.recipientFullName, 800, 585);
+
+          ctx.fillStyle = accent;
+          ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(CONFIG.recipientRole, 800, 635);
+
+          // Citation Text
+          ctx.fillStyle = muted;
+          ctx.font = '400 23px "Plus Jakarta Sans", sans-serif';
+          wrapText(ctx, CONFIG.certificate.awardPhrase, 800, 705, 1100, 36);
+
+          // Bottom Footer Row
+          ctx.strokeStyle = accentLight;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(140, 845);
+          ctx.lineTo(1460, 845);
+          ctx.stroke();
+
+          // Left: Cert Number & Date
+          ctx.textAlign = 'left';
+          ctx.fillStyle = muted;
+          ctx.font = '600 17px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText('NO. SERTIFIKAT', 150, 900);
+          ctx.fillStyle = ink;
+          ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(CONFIG.certificate.certificateNumber, 150, 932);
+          ctx.fillStyle = muted;
+          ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText('Desember 2026', 150, 964);
+
+          // Center: Gold Seal
+          ctx.beginPath();
+          ctx.arc(800, 930, 52, 0, Math.PI * 2);
+          ctx.fillStyle = '#FEF3C7';
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#D97706';
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#B45309';
+          ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText('✦', 800, 922);
+          ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText('HASKA', 800, 948);
+
+          // Right: Signature
+          ctx.textAlign = 'right';
+          ctx.fillStyle = accent;
+          ctx.font = '700 44px "Caveat", cursive';
+          ctx.fillText(CONFIG.certificate.signatureText, 1450, 925);
+          ctx.fillStyle = muted;
+          ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(CONFIG.senderRole, 1450, 962);
+
+          // Trigger Download
+          try {
+            const link = document.createElement('a');
+            link.download = `Sertifikat-HASKA-${CONFIG.recipientName}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Sertifikat HD berhasil diunduh! 📥');
+          } catch (err) {
+            showToast('Gagal mengunduh karena batas CORS foto eksternal.');
+          }
+        };
+
+        if (runtimeProfilePhoto) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => finishDrawing(img);
+          img.onerror = () => finishDrawing(null);
+          img.src = runtimeProfilePhoto;
+        } else {
+          finishDrawing(null);
+        }
+      }
+
+      document.getElementById('downloadCertBtn').addEventListener('click', generateCertificatePNG);
+
+      // =====================================================================
+      // 9. SLIDE 8: CLOSING CONFETTI & RESTART
+      // =====================================================================
+      const confCanvas = document.getElementById('confettiCanvas');
+      const confCtx = confCanvas.getContext('2d');
+      let confParticles = [];
+      let confAnim = null;
+
+      function resizeConfetti() {
+        confCanvas.width = window.innerWidth;
+        confCanvas.height = window.innerHeight;
+      }
+      resizeConfetti();
+      window.addEventListener('resize', resizeConfetti);
+
+      function launchConfetti(count = 75) {
+        const colors =
+          currentTheme === 'blue'
+            ? ['#3B82F6', '#93C5FD', '#1D4ED8', '#FDE68A', '#A7F3D0']
+            : ['#EC4899', '#F9A8D4', '#BE185D', '#FDE68A', '#C4B5FD'];
+        for (let i = 0; i < count; i++) {
+          confParticles.push({
+            x: confCanvas.width / 2 + (Math.random() - 0.5) * 200,
+            y: confCanvas.height / 2,
+            vx: (Math.random() - 0.5) * 8,
+            vy: -4 - Math.random() * 6,
+            size: 5 + Math.random() * 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1
+          });
+        }
+        if (!confAnim) animateConfetti();
+      }
+
+      function animateConfetti() {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        confParticles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.16;
+          p.alpha -= 0.012;
+          confCtx.globalAlpha = Math.max(0, p.alpha);
+          confCtx.fillStyle = p.color;
+          confCtx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+        });
+        confCtx.globalAlpha = 1;
+        confParticles = confParticles.filter((p) => p.alpha > 0);
+        if (confParticles.length > 0) confAnim = requestAnimationFrame(animateConfetti);
+        else {
+          confAnim = null;
+          confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        }
+      }
+
+      function spawnSparkles(x, y) {
+        ['✨', '🤍', currentTheme === 'blue' ? '☁️' : '🌸'].forEach((em, idx) => {
+          const s = document.createElement('span');
+          s.className = 'floating-sparkle text-lg';
+          s.textContent = em;
+          s.style.left = `${x + (idx - 1) * 24}px`;
+          s.style.top = `${y - 12}px`;
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 1100);
+        });
+      }
+
+      document.getElementById('celebrateBtn').addEventListener('click', () => {
+        launchConfetti(90);
+        showToast('Aamiin Ya Rabbal ‘Alamin! ✨');
+      });
+      document.getElementById('restartDeckBtn').addEventListener('click', () => goToSlide(0));
+
+      // =====================================================================
+      // 10. PREVIEW TOOLS (THEME SWITCH & LOCAL PHOTO UPLOAD TESTER)
+      // =====================================================================
+      const previewDrawer = document.getElementById('previewDrawer');
+      document.getElementById('previewToolsBtn').addEventListener('click', () => {
+        previewDrawer.classList.toggle('hidden');
+      });
+      document.getElementById('closePreviewDrawer').addEventListener('click', () => {
+        previewDrawer.classList.add('hidden');
+      });
+      document.getElementById('switchPinkBtn').addEventListener('click', () => {
+        applyTheme('pink');
+        showToast('Tema: Pink (Akhwat) 🎀');
+      });
+      document.getElementById('switchBlueBtn').addEventListener('click', () => {
+        applyTheme('blue');
+        showToast('Tema: Biru (Ikhwan) ☁️');
+      });
+      document.getElementById('uploadProfilePhotoBtn').addEventListener('click', () => {
+        activeUploadTarget = 'profile';
+        document.getElementById('photoUploadInput').click();
+      });
+
+      document.getElementById('photoUploadInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          if (activeUploadTarget === 'profile') {
+            runtimeProfilePhoto = ev.target.result;
+            renderProfilePhotos();
+            showToast('Foto profil berhasil dipasang di Sampul & Sertifikat! 📷');
+          } else if (typeof activeUploadTarget === 'number') {
+            runtimePolaroidPhotos[activeUploadTarget] = ev.target.result;
+            renderPolaroids();
+            showToast(`Foto Polaroid #${activeUploadTarget + 1} berhasil dipasang! 📷`);
+          }
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      // =====================================================================
+      // INIT
+      // =====================================================================
+      populateStaticFields();
+      applyTheme(CONFIG.theme);
+      buildProgressDots();
+      renderLetterTab(0);
+      renderPolaroids();
+      renderIslamicReminders();
+      renderIslamicKaTeX();
+      prevSlideBtn.disabled = true;
+      window.addEventListener('load', renderIslamicKaTeX);
+    })();
+  </script>
+</body>
+</html>
